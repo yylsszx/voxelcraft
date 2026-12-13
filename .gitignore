@@ -1,0 +1,15 @@
+# 构建产物 / 部署
+.zcode-site/
+.zcode-site.json
+.wrangler/
+node_modules/
+dist/
+
+# 本地测试痕迹
+.*.png
+.*.json
+.*.log
+webgl-smoke.html
+*.log
+.DS_Store
+Thumbs.db
