@@ -1,0 +1,16 @@
+# ============ VoxelCraft Cloudflare Pages 配置 ============
+# 文档：https://developers.cloudflare.com/pages/functions/wrangler-configuration/
+
+name = "voxelcraft"
+compatibility_date = "2025-11-01"
+pages_build_output_dir = "."
+
+# 云同步 KV 命名空间
+# 首次使用：
+#   1) npx wrangler kv namespace create WORLD_KV
+#   2) 把返回的 id 填到下面
+# 或者直接在 Pages 控制台绑定（Settings -> Functions -> KV namespace bindings，
+# 变量名必须为 WORLD_KV），控制台绑定优先。
+[[kv_namespaces]]
+binding = "WORLD_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

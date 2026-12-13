@@ -1,0 +1,33 @@
+name: Deploy VoxelCraft to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # 核心逻辑自测（噪声/地形/光照/网格/射线/物理）
+      - name: Run self-test
+        run: node tools/selftest.mjs
+
+      # 部署到 Cloudflare Pages（含 functions/ 目录的云同步 API）
+      # 需要在仓库 Settings -> Secrets and variables -> Actions 配置：
+      #   CLOUDFLARE_API_TOKEN   具有 Cloudflare Pages:Edit 权限的 API Token
+      #   CLOUDFLARE_ACCOUNT_ID  账户 ID（控制台右侧栏）
+      - name: Deploy
+        run: npx wrangler@latest pages deploy . --project-name=voxelcraft --branch=main --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
