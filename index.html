@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>VoxelCraft 体素世界</title>
+  <meta name="description" content="VoxelCraft —— 完全原创的网页体素沙盒游戏：无限地形、动态光影、体素光照、多端云同步、离线可玩。">
+  <meta name="theme-color" content="#3aa655">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/vendor/three.module.min.js",
+      "three/addons/": "/vendor/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud">
+    <div id="crosshair" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22">
+        <path d="M12 2v6M12 16v6M2 12h6M16 12h6" stroke="#fff" stroke-width="2"
+              stroke-linecap="round" style="mix-blend-mode:difference"/>
+      </svg>
+    </div>
+    <div id="block-name"></div>
+    <div id="hotbar"></div>
+  </div>
+  <div id="debug"></div>
+  <div id="toasts"></div>
+  <div id="water-tint"></div>
+  <div id="touch-hud">
+    <div id="touch-look"></div>
+    <div id="joystick"><div id="joystick-knob"></div></div>
+    <div id="touch-buttons">
+      <button id="btn-pause" class="tbtn small" aria-label="menu"><span class="ico-pause"></span></button>
+      <button id="btn-inventory" class="tbtn small" aria-label="inventory"><span class="ico-grid"></span></button>
+      <div class="tb-cluster">
+        <button id="btn-up" class="tbtn fly-only"><span class="ico-up"></span></button>
+        <button id="btn-down" class="tbtn fly-only"><span class="ico-down"></span></button>
+        <button id="btn-pick" class="tbtn small"><span class="ico-pick"></span></button>
+        <button id="btn-sneak" class="tbtn"><span class="ico-sneak"></span></button>
+        <button id="btn-fly" class="tbtn"><span class="ico-fly"></span></button>
+        <button id="btn-jump" class="tbtn big"><span class="ico-jump"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 菜单层 ===== -->
+  <div id="overlay" class="hidden">
+
+    <!-- 主菜单 -->
+    <div id="menu-main" class="screen hidden">
+      <div class="menu-panel main-panel">
+        <h1 class="logo">Voxel<span>Craft</span></h1>
+        <p class="subtitle" data-i18n="app.subtitle"></p>
+        <div class="menu-btns">
+          <button id="btn-new" class="btn-primary" data-i18n="menu.new"></button>
+          <button id="btn-load" class="btn" data-i18n="menu.load"></button>
+          <button id="btn-download" class="btn" data-i18n="menu.download"></button>
+          <button id="btn-settings-main" class="btn" data-i18n="menu.settings"></button>
+          <button id="btn-about" class="btn" data-i18n="menu.about"></button>
+        </div>
+        <p class="version" data-i18n="app.version"></p>
+      </div>
+    </div>
+
+    <!-- 新世界 -->
+    <div id="screen-new" class="screen hidden">
+      <div class="menu-panel">
+        <h2 data-i18n="menu.new"></h2>
+        <label class="field">
+          <span data-i18n="world.name"></span>
+          <input id="inp-name" type="text" maxlength="24" data-i18n-ph="world.name.ph">
+        </label>
+        <label class="field">
+          <span data-i18n="world.seed"></span>
+          <input id="inp-seed" type="text" maxlength="32" placeholder="">
+        </label>
+        <div class="row-btns">
+          <button id="btn-create" class="btn-primary" data-i18n="world.create"></button>
+          <button id="btn-new-back" class="btn" data-i18n="set.back"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 存档列表 -->
+    <div id="screen-worlds" class="screen hidden">
+      <div class="menu-panel wide">
+        <h2 data-i18n="menu.load"></h2>
+        <div id="world-list"></div>
+        <div class="row-btns">
+          <button id="btn-worlds-back" class="btn" data-i18n="set.back"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 同步码下载 -->
+    <div id="screen-download" class="screen hidden">
+      <div class="menu-panel">
+        <h2 data-i18n="menu.download"></h2>
+        <label class="field">
+          <span data-i18n="sync.enter"></span>
+          <input id="inp-code" type="text" maxlength="6" autocomplete="off" spellcheck="false"
+                 style="text-transform:uppercase" data-i18n-ph="sync.enter.ph">
+        </label>
+        <div class="row-btns">
+          <button id="btn-pull" class="btn-primary" data-i18n="sync.pull"></button>
+          <button id="btn-download-back" class="btn" data-i18n="set.back"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 关于 -->
+    <div id="screen-about" class="screen hidden">
+      <div class="menu-panel">
+        <h2 data-i18n="about.title"></h2>
+        <p class="about-text" data-i18n="about.body"></p>
+        <div class="row-btns">
+          <button id="btn-about-back" class="btn-primary" data-i18n="about.close"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 暂停 -->
+    <div id="screen-pause" class="screen hidden">
+      <div class="menu-panel">
+        <h2 data-i18n="pause.title"></h2>
+        <div class="menu-btns">
+          <button id="btn-resume" class="btn-primary" data-i18n="pause.resume"></button>
+          <button id="btn-save" class="btn" data-i18n="pause.save"></button>
+          <button id="btn-cloud" class="btn" data-i18n="pause.cloud"></button>
+          <button id="btn-settings-pause" class="btn" data-i18n="menu.settings"></button>
+        </div>
+        <div class="time-row">
+          <span data-i18n="pause.time"></span>
+          <div class="time-btns">
+            <button id="btn-time-dawn" class="btn tiny" data-i18n="pause.dawn"></button>
+            <button id="btn-time-noon" class="btn tiny" data-i18n="pause.noon"></button>
+            <button id="btn-time-dusk" class="btn tiny" data-i18n="pause.dusk"></button>
+            <button id="btn-time-night" class="btn tiny" data-i18n="pause.night"></button>
+          </div>
+        </div>
+        <div class="menu-btns">
+          <button id="btn-quit" class="btn" data-i18n="pause.quit"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 云同步 -->
+    <div id="screen-sync" class="screen hidden">
+      <div class="menu-panel">
+        <h2 data-i18n="sync.title"></h2>
+        <div class="code-display">
+          <span class="code-label" data-i18n="sync.code"></span>
+          <div class="code-row">
+            <span id="sync-code">------</span>
+            <button id="btn-copy-code" class="btn tiny" data-i18n="sync.copy"></button>
+          </div>
+        </div>
+        <div class="row-btns">
+          <button id="btn-upload" class="btn-primary" data-i18n="sync.upload"></button>
+          <button id="btn-sync-back" class="btn" data-i18n="set.back"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <div id="screen-settings" class="screen hidden">
+      <div class="menu-panel wide">
+        <h2 data-i18n="set.title"></h2>
+        <div class="set-groups">
+          <div class="set-group">
+            <h3 data-i18n="set.video"></h3>
+            <label class="field"><span data-i18n="set.quality"></span>
+              <select id="sel-quality">
+                <option value="auto" data-i18n="set.quality.auto">自动</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="ultra">Ultra</option>
+              </select>
+            </label>
+            <label class="field"><span data-i18n="set.renderdist"></span>
+              <span class="range-row"><input id="rng-dist" type="range" min="0" max="10" step="1"><b id="rng-dist-val"></b></span>
+            </label>
+            <label class="field"><span data-i18n="set.fov"></span>
+              <span class="range-row"><input id="rng-fov" type="range" min="60" max="110" step="1"><b id="rng-fov-val"></b></span>
+            </label>
+            <label class="field check"><input id="chk-shadows" type="checkbox"><span data-i18n="set.shadows"></span></label>
+            <label class="field check"><input id="chk-clouds" type="checkbox"><span data-i18n="set.clouds"></span></label>
+            <label class="field"><span data-i18n="set.particles"></span>
+              <select id="sel-particles">
+                <option value="low">Low</option>
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <label class="field check"><input id="chk-bobbing" type="checkbox"><span data-i18n="set.bobbing"></span></label>
+          </div>
+          <div class="set-group">
+            <h3 data-i18n="set.controls"></h3>
+            <label class="field"><span data-i18n="set.sens"></span>
+              <span class="range-row"><input id="rng-sens" type="range" min="0.2" max="3" step="0.1"><b id="rng-sens-val"></b></span>
+            </label>
+            <label class="field check"><input id="chk-invert" type="checkbox"><span data-i18n="set.invert"></span></label>
+            <h3 data-i18n="set.audio"></h3>
+            <label class="field"><span data-i18n="set.vol.master"></span>
+              <span class="range-row"><input id="rng-master" type="range" min="0" max="1" step="0.05"><b id="rng-master-val"></b></span>
+            </label>
+            <label class="field"><span data-i18n="set.vol.sfx"></span>
+              <span class="range-row"><input id="rng-sfx" type="range" min="0" max="1" step="0.05"><b id="rng-sfx-val"></b></span>
+            </label>
+            <label class="field"><span data-i18n="set.vol.music"></span>
+              <span class="range-row"><input id="rng-music" type="range" min="0" max="1" step="0.05"><b id="rng-music-val"></b></span>
+            </label>
+            <h3 data-i18n="set.lang"></h3>
+            <label class="field">
+              <select id="sel-lang">
+                <option value="zh">简体中文</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="row-btns">
+          <button id="btn-settings-back" class="btn-primary" data-i18n="set.back"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 方块库 -->
+    <div id="inventory" class="screen hidden">
+      <div class="inv-panel">
+        <div class="inv-head">
+          <h2 data-i18n="inv.title"></h2>
+          <input id="inv-search" type="text" maxlength="16" data-i18n-ph="inv.search">
+        </div>
+        <p class="inv-tip" data-i18n="inv.tip"></p>
+        <div id="inv-grid"></div>
+      </div>
+    </div>
+
+    <!-- 加载 -->
+    <div id="loading" class="screen hidden">
+      <div class="load-panel">
+        <h2 data-i18n="load.title"></h2>
+        <div class="load-bar-wrap"><div id="load-bar"></div></div>
+        <div class="load-pct" id="load-pct">0%</div>
+        <div class="load-tip"><b data-i18n="load.tip"></b><span id="load-tip-text"></span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
