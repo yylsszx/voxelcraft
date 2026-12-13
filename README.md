@@ -4,7 +4,7 @@
 跨设备云同步、离线可玩。所有纹理 / 音效 / 音乐均由程序实时生成，不包含任何
 Minecraft（我的世界）版权素材，仅向其开创的玩法类型致敬。
 
-[在线试玩](https://voxelcraft-wlt3.zai.site) · [English intro below](#-english-intro)
+[Cloudflare 官方部署](https://voxelcraft-j8b.pages.dev) · [备用在线试玩](https://voxelcraft-wlt3.zai.site) · [English intro below](#-english-intro)
 
 | 主菜单 | 白天探索 | 夜晚火把光 |
 |:---:|:---:|:---:|
