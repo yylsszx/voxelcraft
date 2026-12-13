@@ -16,7 +16,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       # 核心逻辑自测（噪声/地形/光照/网格/射线/物理）
       - name: Run self-test
