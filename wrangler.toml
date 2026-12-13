@@ -13,4 +13,4 @@ pages_build_output_dir = "."
 # 变量名必须为 WORLD_KV），控制台绑定优先。
 [[kv_namespaces]]
 binding = "WORLD_KV"
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+id = "ac55cc76fa654d1b86c56c2c8b38b0d3"
